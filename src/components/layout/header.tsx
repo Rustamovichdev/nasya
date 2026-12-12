@@ -1,6 +1,6 @@
-
 import React, { useState } from "react";
 import { useLocation } from "react-router-dom";
+import ProfileMenu from "./ProfileMenu";
 
 const Header: React.FC = () => {
   const handleExcelExport = () => {
@@ -106,25 +106,17 @@ const Header: React.FC = () => {
 
             <button
               type="button"
-              className="flex h-[42px] w-[42px] items-center justify-center rounded-[10px] border border-[#e5eaf1] bg-white text-[#52627c] max-[700px]:h-[38px] max-[700px]:w-full"
+              className="relative flex h-[42px] w-[42px] items-center justify-center rounded-[10px] border border-[#e5eaf1] bg-white text-[#52627c] max-[700px]:h-[38px] max-[700px]:w-full"
               aria-label="Bildirishnomalar"
             >
               🔔
+              <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white">
+                0
+              </span>
             </button>
 
-            <div className="flex min-w-0 items-center gap-2 border-l border-[#e5eaf1] pl-[10px] max-[700px]:justify-center max-[700px]:border-0 max-[700px]:p-0">
-              <div className="flex h-[35px] w-[35px] shrink-0 items-center justify-center rounded-[10px] bg-gradient-to-br from-[#087f68] to-[#18b58b] font-bold text-white">
-                B
-              </div>
-              <div className="min-w-0 max-[700px]:hidden">
-                <h4 className="m-0 whitespace-nowrap text-xs font-bold text-[#172541]">
-                  Baxtiyor Aliyev
-                </h4>
-                <span className="mt-[3px] block whitespace-nowrap text-[10px] text-[#8994ad]">
-                  Do'kon egasi
-                </span>
-              </div>
-            </div>
+            {/* Profil menyusi */}
+            <ProfileMenu />
           </div>
         </header>
       ) : isCustomersPage ? (
@@ -165,25 +157,17 @@ const Header: React.FC = () => {
 
             <button
               type="button"
-              className="flex h-[42px] w-[42px] items-center justify-center rounded-[10px] border border-[#e5eaf1] bg-white text-[#52627c] max-[700px]:h-[38px] max-[700px]:w-full"
+              className="relative flex h-[42px] w-[42px] items-center justify-center rounded-[10px] border border-[#e5eaf1] bg-white text-[#52627c] max-[700px]:h-[38px] max-[700px]:w-full"
               aria-label="Bildirishnomalar"
             >
               🔔
+              <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white">
+                0
+              </span>
             </button>
 
-            <div className="flex min-w-0 items-center gap-2 border-l border-[#e5eaf1] pl-[10px] max-[700px]:justify-center max-[700px]:border-0 max-[700px]:p-0">
-              <div className="flex h-[35px] w-[35px] shrink-0 items-center justify-center rounded-[10px] bg-gradient-to-br from-[#087f68] to-[#18b58b] font-bold text-white">
-                B
-              </div>
-              <div className="min-w-0 max-[700px]:hidden">
-                <h4 className="m-0 whitespace-nowrap text-xs font-bold text-[#172541]">
-                  Baxtiyor Aliyev
-                </h4>
-                <span className="mt-[3px] block whitespace-nowrap text-[10px] text-[#8994ad]">
-                  Do'kon egasi
-                </span>
-              </div>
-            </div>
+            {/* Profil menyusi */}
+            <ProfileMenu />
           </div>
         </header>
       ) : (
@@ -247,25 +231,17 @@ const Header: React.FC = () => {
 
             <button
               type="button"
-              className="flex h-[50px] w-[46px] shrink-0 items-center justify-center rounded-[13px] border border-[#e4e9f1] bg-white text-[#52627c] max-[700px]:h-[39px] max-[700px]:w-[39px] max-[700px]:rounded-[10px] max-[380px]:h-9 max-[380px]:w-[35px]"
+              className="relative flex h-[50px] w-[46px] shrink-0 items-center justify-center rounded-[13px] border border-[#e4e9f1] bg-white text-[#52627c] max-[700px]:h-[39px] max-[700px]:w-[39px] max-[700px]:rounded-[10px] max-[380px]:h-9 max-[380px]:w-[35px]"
               aria-label="Bildirishnomalar"
             >
               🔔
+              <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white">
+                0
+              </span>
             </button>
 
-            <div className="flex min-w-0 items-center gap-[9px] border-l border-[#e5eaf1] pl-[10px] max-[700px]:pl-[7px]">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-gradient-to-br from-[#087f68] to-[#18b58b] font-bold text-white max-[700px]:h-[37px] max-[700px]:w-[37px] max-[380px]:h-[34px] max-[380px]:w-[34px]">
-                B
-              </div>
-              <div className="min-w-0 max-[700px]:hidden">
-                <h4 className="m-0 whitespace-nowrap text-xs font-bold text-[#172541]">
-                  Baxtiyor Aliyev
-                </h4>
-                <span className="mt-[3px] block whitespace-nowrap text-[10px] text-[#8994ad]">
-                  Do'kon egasi
-                </span>
-              </div>
-            </div>
+            {/* Profil menyusi */}
+            <ProfileMenu />
           </div>
         </header>
       )}
@@ -274,7 +250,7 @@ const Header: React.FC = () => {
       {isModalOpen && (
         <div
           className="fixed inset-0 z-[100000] flex items-center justify-center overscroll-contain bg-slate-900/60 p-[18px] max-[700px]:p-3"
-          onMouseDown={e => {
+          onMouseDown={(e) => {
             if (e.target === e.currentTarget) closeModal();
           }}
         >
@@ -302,7 +278,10 @@ const Header: React.FC = () => {
 
             <form onSubmit={handleSubmit}>
               <div className="mb-4">
-                <label htmlFor="debt-name" className="mb-[7px] block text-[13px] font-semibold text-[#34445f]">
+                <label
+                  htmlFor="debt-name"
+                  className="mb-[7px] block text-[13px] font-semibold text-[#34445f]"
+                >
                   Ism
                 </label>
                 <input
@@ -317,7 +296,10 @@ const Header: React.FC = () => {
               </div>
 
               <div className="mb-4">
-                <label htmlFor="debt-phone" className="mb-[7px] block text-[13px] font-semibold text-[#34445f]">
+                <label
+                  htmlFor="debt-phone"
+                  className="mb-[7px] block text-[13px] font-semibold text-[#34445f]"
+                >
                   Telefon nomer
                 </label>
                 <input
@@ -333,7 +315,10 @@ const Header: React.FC = () => {
               </div>
 
               <div className="mb-4">
-                <label htmlFor="debt-amount" className="mb-[7px] block text-[13px] font-semibold text-[#34445f]">
+                <label
+                  htmlFor="debt-amount"
+                  className="mb-[7px] block text-[13px] font-semibold text-[#34445f]"
+                >
                   Qarzi
                 </label>
                 <div className="relative">
@@ -354,13 +339,16 @@ const Header: React.FC = () => {
               </div>
 
               <div className="mb-4">
-                <label htmlFor="debt-product" className="mb-[7px] block text-[13px] font-semibold text-[#34445f]">
+                <label
+                  htmlFor="debt-product"
+                  className="mb-[7px] block text-[13px] font-semibold text-[#34445f]"
+                >
                   Nima narsa olganligi
                 </label>
                 <textarea
                   id="debt-product"
                   value={nimaNarsaOlgani}
-                  onChange={e => setNimaNarsaOlgani(e.target.value)}
+                  onChange={(e) => setNimaNarsaOlgani(e.target.value)}
                   required
                   rows={3}
                   placeholder="Olingan mahsulotlar..."

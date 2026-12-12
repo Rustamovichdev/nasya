@@ -1,16 +1,27 @@
-
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { NavLink } from "react-router-dom";
 import {
-  BookOpen, LayoutDashboard, Users, Wallet, MessageSquare,
-  PhoneCall, Settings, Plus, Store, X, MapPin, User, Phone,
-  ChevronDown, Check, AlertCircle, CheckCircle2, Map,
+  BookOpen,
+  LayoutDashboard,
+  Users,
+  Wallet,
+  MessageSquare,
+  PhoneCall,
+  Settings,
+  Plus,
+  Store,
+  X,
+  MapPin,
+  User,
+  Phone,
+  ChevronDown,
+  Check,
+  AlertCircle,
+  CheckCircle2,
+  Map,
 } from "lucide-react";
 
-import {
-  MapContainer, TileLayer, Marker, useMapEvents,
-} from "react-leaflet";
-
+import { MapContainer, TileLayer, Marker, useMapEvents } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 
 interface StoreData {
@@ -35,7 +46,11 @@ interface StoreForm {
 type FormErrors = Partial<Record<keyof StoreForm, string>>;
 
 const initialForm: StoreForm = {
-  name: "", owner: "", phone: "", address: "", type: "",
+  name: "",
+  owner: "",
+  phone: "",
+  address: "",
+  type: "",
 };
 
 const menuItems = [
@@ -71,7 +86,7 @@ interface MapPickerProps {
 
 const MapPicker = ({ position, onPick }: MapPickerProps) => {
   useMapEvents({
-    click(event: { latlng: { lat: number; lng: number; }; }) {
+    click(event: { latlng: { lat: number; lng: number } }) {
       onPick(event.latlng.lat, event.latlng.lng);
     },
   });
@@ -95,18 +110,16 @@ const Sidebar = () => {
   });
 
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isStoreDropdownOpen, setIsStoreDropdownOpen] = useState(false);
   const [mapOpen, setMapOpen] = useState(false);
   const [mapLoading, setMapLoading] = useState(false);
   const [form, setForm] = useState<StoreForm>(initialForm);
   const [errors, setErrors] = useState<FormErrors>({});
   const [submitted, setSubmitted] = useState(false);
-  const [mapPosition, setMapPosition] =
-    useState<[number, number] | null>(null);
+  const [mapPosition, setMapPosition] = useState<[number, number] | null>(null);
   const [successMessage, setSuccessMessage] = useState("");
 
-  const currentStore = stores.find(
-    (store) => store.id === selectedStore
-  );
+  const currentStore = stores.find((store) => store.id === selectedStore);
 
   useEffect(() => {
     localStorage.setItem("qarzdaftar_stores", JSON.stringify(stores));
@@ -117,14 +130,21 @@ const Sidebar = () => {
       selectedStore !== null &&
       stores.some((store) => store.id === selectedStore)
     ) {
-      localStorage.setItem(
-        "qarzdaftar_selected_store",
-        String(selectedStore)
-      );
+      localStorage.setItem("qarzdaftar_selected_store", String(selectedStore));
     } else {
       localStorage.removeItem("qarzdaftar_selected_store");
     }
   }, [selectedStore, stores]);
+
+  useEffect(() => {
+    const handleClickOutside = () => setIsStoreDropdownOpen(false);
+
+    if (isStoreDropdownOpen) {
+      document.addEventListener("click", handleClickOutside);
+    }
+
+    return () => document.removeEventListener("click", handleClickOutside);
+  }, [isStoreDropdownOpen]);
 
   const closeModal = () => {
     setIsModalOpen(false);
@@ -149,10 +169,7 @@ const Sidebar = () => {
     return () => document.removeEventListener("keydown", handleEscape);
   }, [isModalOpen, mapOpen]);
 
-  const validateField = (
-    field: keyof StoreForm,
-    value: string
-  ): string => {
+  const validateField = (field: keyof StoreForm, value: string): string => {
     const clean = value.trim();
 
     switch (field) {
@@ -160,7 +177,11 @@ const Sidebar = () => {
         if (!clean) return "Magazin nomini kiriting";
         if (clean.length < 2) return "Kamida 2 ta belgi kiriting";
         if (clean.length > 50) return "50 ta belgidan oshmasin";
-        if (stores.some(s => s.name.toLowerCase() === clean.toLowerCase()))
+        if (
+          stores.some(
+            (s) => s.name.toLowerCase() === clean.toLowerCase()
+          )
+        )
           return "Bu nomdagi magazin mavjud";
         return "";
 
@@ -195,7 +216,7 @@ const Sidebar = () => {
   const validateForm = () => {
     const newErrors: FormErrors = {};
 
-    (Object.keys(form) as (keyof StoreForm)[]).forEach(field => {
+    (Object.keys(form) as (keyof StoreForm)[]).forEach((field) => {
       const error = validateField(field, form[field]);
       if (error) newErrors[field] = error;
     });
@@ -206,13 +227,12 @@ const Sidebar = () => {
 
   const handleChange = (field: keyof StoreForm, value: string) => {
     if (field === "phone") value = normalizePhone(value);
-    if (field === "owner")
-      value = value.replace(/[^\p{L}\s'-]/gu, "");
+    if (field === "owner") value = value.replace(/[^\p{L}\s'-]/gu, "");
 
-    setForm(prev => ({ ...prev, [field]: value }));
+    setForm((prev) => ({ ...prev, [field]: value }));
 
     if (submitted || errors[field]) {
-      setErrors(prev => ({
+      setErrors((prev) => ({
         ...prev,
         [field]: validateField(field, value),
       }));
@@ -242,7 +262,7 @@ const Sidebar = () => {
     }
   };
 
-  const handleSave = (event: React.FormEvent<HTMLFormElement>) => {
+  const handleSave = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setSubmitted(true);
 
@@ -259,7 +279,7 @@ const Sidebar = () => {
       longitude: mapPosition?.[1] ?? null,
     };
 
-    setStores(prev => [...prev, newStore]);
+    setStores((prev) => [...prev, newStore]);
     setSelectedStore(newStore.id);
     closeModal();
     setSuccessMessage("Magazin muvaffaqiyatli qo‘shildi!");
@@ -287,13 +307,15 @@ const Sidebar = () => {
           {label}
         </label>
 
-        <div className={`flex h-[46px] w-full items-center gap-[10px] rounded-[10px] border px-3 transition ${
-          hasError
-            ? "border-red-500 bg-red-50"
-            : isValid
-            ? "border-emerald-500 bg-emerald-50"
-            : "border-[#dfe6ef] bg-white focus-within:border-emerald-500 focus-within:ring-2 focus-within:ring-emerald-100"
-        }`}>
+        <div
+          className={`flex h-[46px] w-full items-center gap-[10px] rounded-[10px] border px-3 transition ${
+            hasError
+              ? "border-red-500 bg-red-50"
+              : isValid
+              ? "border-emerald-500 bg-emerald-50"
+              : "border-[#dfe6ef] bg-white focus-within:border-emerald-500 focus-within:ring-2 focus-within:ring-emerald-100"
+          }`}
+        >
           <Icon size={18} className="shrink-0 text-[#8995aa]" />
 
           <input
@@ -303,7 +325,7 @@ const Sidebar = () => {
             placeholder={placeholder}
             maxLength={maxLength}
             aria-invalid={hasError}
-            onChange={e => handleChange(field, e.target.value)}
+            onChange={(e) => handleChange(field, e.target.value)}
             className="h-full min-w-0 flex-1 bg-transparent text-sm text-[#26364f] outline-none placeholder:text-[#a1aabc]"
           />
 
@@ -312,9 +334,7 @@ const Sidebar = () => {
         </div>
 
         {hasError && (
-          <span className="text-[11px] text-red-500">
-            {errors[field]}
-          </span>
+          <span className="text-[11px] text-red-500">{errors[field]}</span>
         )}
       </div>
     );
@@ -339,54 +359,89 @@ const Sidebar = () => {
         </div>
       </div>
 
-      {/* MAGAZIN */}
-      <div className="mb-[25px] min-h-[54px] rounded-[13px] border border-[#e9eef4] bg-[#f7f9fc] p-[10px] max-[600px]:hidden">
+      {/* MAGAZIN SELECTOR */}
+      <div className="relative mb-6 max-[600px]:hidden">
         {currentStore ? (
-          <div className="flex items-center gap-[7px]">
-            <div className="flex min-w-0 flex-1 items-center gap-[9px]">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[9px] bg-[#e4f7ef] text-[#009b70]">
-                <Store size={19} />
+          <div
+            className="flex items-center gap-2.5 rounded-2xl border border-gray-100 bg-gray-50/80 px-3 py-2.5 shadow-sm"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex min-w-0 flex-1 items-center gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
+                <Store size={20} />
               </div>
-              <div className="flex min-w-0 flex-col gap-[3px]">
-                <span className="text-[10px] text-[#8995aa]">
+
+              <div className="min-w-0">
+                <p className="mb-0.5 text-[11px] font-medium leading-none text-gray-400">
                   Tanlangan magazin
-                </span>
-                <strong className="truncate text-xs text-[#243653]">
+                </p>
+                <p className="truncate text-sm font-semibold text-gray-800">
                   {currentStore.name}
-                </strong>
+                </p>
               </div>
             </div>
 
-            <div className="relative flex h-[30px] w-[25px] shrink-0 items-center justify-center">
-              <select
-                value={selectedStore ?? ""}
-                onChange={e => setSelectedStore(Number(e.target.value))}
-                aria-label="Magazinni almashtirish"
-                className="absolute inset-0 z-[2] h-full w-full cursor-pointer opacity-0"
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setIsStoreDropdownOpen((prev) => !prev)}
+                className="flex h-8 w-8 items-center justify-center rounded-lg text-gray-400 transition hover:bg-white hover:text-gray-600"
               >
-                {stores.map(store => (
-                  <option key={store.id} value={store.id}>
-                    {store.name}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown size={15} className="pointer-events-none text-[#52627c]" />
+                <ChevronDown
+                  size={16}
+                  className={`transition-transform duration-200 ${
+                    isStoreDropdownOpen ? "rotate-180" : ""
+                  }`}
+                />
+              </button>
+
+              {isStoreDropdownOpen && (
+                <div className="absolute right-0 top-[calc(100%+8px)] z-50 w-52 overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-xl shadow-gray-200/50">
+                  {stores.map((store) => (
+                    <button
+                      key={store.id}
+                      type="button"
+                      onClick={() => {
+                        setSelectedStore(store.id);
+                        setIsStoreDropdownOpen(false);
+                      }}
+                      className={`flex w-full items-center justify-between px-4 py-3 text-left text-sm transition ${
+                        selectedStore === store.id
+                          ? "bg-emerald-50 font-medium text-emerald-700"
+                          : "text-gray-700 hover:bg-gray-50"
+                      }`}
+                    >
+                      <span className="truncate">{store.name}</span>
+
+                      {selectedStore === store.id && (
+                        <Check
+                          size={16}
+                          className="text-emerald-600"
+                          strokeWidth={2.5}
+                        />
+                      )}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
 
             <button
-              className="flex h-8 w-8 min-w-8 items-center justify-center rounded-lg border-0 bg-[#e8f8f1] text-[#009b70] hover:bg-[#d5f3e6]"
+              type="button"
               onClick={() => setIsModalOpen(true)}
+              className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-600 text-white shadow-sm transition hover:bg-emerald-700"
               title="Yangi magazin qo‘shish"
             >
-              <Plus size={19} />
+              <Plus size={16} strokeWidth={2.5} />
             </button>
           </div>
         ) : (
           <button
-            className="flex min-h-[42px] w-full items-center justify-start gap-[9px] rounded-[9px] bg-transparent px-[5px] text-[13px] font-semibold text-[#243653] hover:bg-[#eaf8f3] hover:text-[#009b70]"
+            type="button"
             onClick={() => setIsModalOpen(true)}
+            className="flex w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-emerald-300 bg-emerald-50/50 py-3.5 text-sm font-semibold text-emerald-700 transition hover:bg-emerald-50"
           >
-            <Plus size={20} />
+            <Plus size={18} />
             Magazin qo‘shish
           </button>
         )}
@@ -401,11 +456,11 @@ const Sidebar = () => {
 
       {/* MENU */}
       <div className="mb-3 px-3 text-[11px] font-bold tracking-[0.5px] text-[#a0a9b9] max-[600px]:hidden">
-        ASOSIY BO' LIMLAR
+        ASOSIY BO'LIMLAR
       </div>
 
       <nav className="flex flex-col gap-[7px]">
-        {menuItems.map(item => {
+        {menuItems.map((item) => {
           const Icon = item.icon;
 
           return (
@@ -424,8 +479,13 @@ const Sidebar = () => {
                 <>
                   <Icon
                     size={20}
-                    className={isActive ? "shrink-0 text-white" : "shrink-0 text-[#8998b2]"}
+                    className={
+                      isActive
+                        ? "shrink-0 text-white"
+                        : "shrink-0 text-[#8998b2]"
+                    }
                   />
+
                   <span className="flex-1 whitespace-nowrap max-[600px]:hidden">
                     {item.title}
                   </span>
@@ -446,7 +506,7 @@ const Sidebar = () => {
       {isModalOpen && (
         <div
           className="fixed inset-0 z-[99999] flex h-full w-full items-center justify-center bg-slate-900/55 p-4 backdrop-blur-[3px]"
-          onMouseDown={e => {
+          onMouseDown={(e) => {
             if (e.target === e.currentTarget) closeModal();
           }}
         >
@@ -461,9 +521,14 @@ const Sidebar = () => {
                 <div className="mb-[13px] flex h-[43px] w-[43px] items-center justify-center rounded-xl bg-[#e8f8f1] text-[#009b70]">
                   <Store size={22} />
                 </div>
-                <h2 id="store-modal-title" className="m-0 text-[22px] font-extrabold text-[#172b4d] max-[500px]:text-[19px]">
+
+                <h2
+                  id="store-modal-title"
+                  className="m-0 text-[22px] font-extrabold text-[#172b4d] max-[500px]:text-[19px]"
+                >
                   Yangi magazin qo‘shish
                 </h2>
+
                 <p className="mt-[6px] text-xs text-[#8994aa]">
                   Magazin ma’lumotlarini to‘ldiring
                 </p>
@@ -480,10 +545,36 @@ const Sidebar = () => {
             </div>
 
             <form onSubmit={handleSave} noValidate>
-              {renderInput("name", "Magazin nomi", "Masalan: Baraka Market", Store, 50)}
-              {renderInput("owner", "Magazin egasining ismi", "Egasining to‘liq ismi", User, 60)}
-              {renderInput("phone", "Telefon raqami", "+998 90 123 45 67", Phone)}
-              {renderInput("address", "Magazin manzili", "Magazin joylashgan manzil", MapPin, 120)}
+              {renderInput(
+                "name",
+                "Magazin nomi",
+                "Masalan: Baraka Market",
+                Store,
+                50
+              )}
+
+              {renderInput(
+                "owner",
+                "Magazin egasining ismi",
+                "Egasining to‘liq ismi",
+                User,
+                60
+              )}
+
+              {renderInput(
+                "phone",
+                "Telefon raqami",
+                "+998 90 123 45 67",
+                Phone
+              )}
+
+              {renderInput(
+                "address",
+                "Magazin manzili",
+                "Magazin joylashgan manzil",
+                MapPin,
+                120
+              )}
 
               <button
                 type="button"
@@ -502,20 +593,28 @@ const Sidebar = () => {
               )}
 
               <div className="mb-[18px] flex flex-col gap-[9px]">
-                <label htmlFor="store-type" className="text-[13px] font-semibold text-[#40516c]">
+                <label
+                  htmlFor="store-type"
+                  className="text-[13px] font-semibold text-[#40516c]"
+                >
                   Magazin turi
                 </label>
 
-                <div className={`flex h-[46px] items-center gap-[10px] rounded-[10px] border px-3 ${
-                  errors.type ? "border-red-500 bg-red-50" :
-                  submitted && form.type ? "border-emerald-500 bg-emerald-50" :
-                  "border-[#dfe6ef] bg-white"
-                }`}>
+                <div
+                  className={`flex h-[46px] items-center gap-[10px] rounded-[10px] border px-3 ${
+                    errors.type
+                      ? "border-red-500 bg-red-50"
+                      : submitted && form.type
+                      ? "border-emerald-500 bg-emerald-50"
+                      : "border-[#dfe6ef] bg-white"
+                  }`}
+                >
                   <Store size={18} className="shrink-0 text-[#8995aa]" />
+
                   <select
                     id="store-type"
                     value={form.type}
-                    onChange={e => handleChange("type", e.target.value)}
+                    onChange={(e) => handleChange("type", e.target.value)}
                     className="h-full min-w-0 flex-1 cursor-pointer appearance-none bg-transparent text-sm text-[#26364f] outline-none"
                   >
                     <option value="">Magazin turini tanlang</option>
@@ -526,11 +625,14 @@ const Sidebar = () => {
                     <option value="Maishiy texnika">Maishiy texnika</option>
                     <option value="Boshqa">Boshqa</option>
                   </select>
+
                   <ChevronDown size={16} className="text-[#8995aa]" />
                 </div>
 
                 {errors.type && (
-                  <span className="text-[11px] text-red-500">{errors.type}</span>
+                  <span className="text-[11px] text-red-500">
+                    {errors.type}
+                  </span>
                 )}
               </div>
 
@@ -542,6 +644,7 @@ const Sidebar = () => {
                 >
                   Bekor qilish
                 </button>
+
                 <button
                   type="submit"
                   className="flex min-h-11 items-center justify-center gap-[7px] rounded-[10px] border border-[#00a77b] bg-[#00a77b] px-[19px] text-[13px] font-semibold text-white hover:bg-[#008e68] max-[600px]:w-full"
@@ -561,10 +664,12 @@ const Sidebar = () => {
                       <h3 className="m-0 text-[17px] font-extrabold text-[#172b4d]">
                         Magazin joylashuvini tanlang
                       </h3>
+
                       <p className="mt-[5px] text-xs text-[#8994aa]">
                         Xaritadagi kerakli joyni bosing
                       </p>
                     </div>
+
                     <button
                       type="button"
                       onClick={() => setMapOpen(false)}
@@ -576,16 +681,17 @@ const Sidebar = () => {
 
                   <MapContainer
                     key={mapPosition ? mapPosition.join(",") : "default"}
-                    
-                  
                     className="h-[350px] w-full rounded-xl max-[600px]:h-[300px]"
-                    
                   >
                     <TileLayer
-                     
+                      // attribution="&copy; OpenStreetMap contributors"
                       url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
                     />
-                    <MapPicker position={mapPosition} onPick={selectMapLocation} />
+
+                    <MapPicker
+                      position={mapPosition}
+                      onPick={selectMapLocation}
+                    />
                   </MapContainer>
 
                   {mapPosition && (
@@ -603,6 +709,7 @@ const Sidebar = () => {
                     >
                       Bekor qilish
                     </button>
+
                     <button
                       type="button"
                       disabled={!mapPosition || mapLoading}
